@@ -1,4 +1,5 @@
-import { getPostBySlug, getAllPosts, getRelatedPosts } from "@/lib/content";
+import { getAllPosts, getRelatedPosts } from "@/lib/content";
+import { getPostBySlug } from "@/lib/content-full";
 import { getCategoryBySlug } from "@/lib/constants";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { ReadingProgress } from "@/components/layout/ReadingProgress";

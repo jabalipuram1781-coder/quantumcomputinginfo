@@ -1,8 +1,6 @@
+import { Suspense } from "react";
 import { getAllPosts } from "@/lib/content";
-import { NewsCard } from "@/components/blog/NewsCard";
-import { Pagination } from "@/components/blog/Pagination";
-
-export const runtime = "edge";
+import { PaginatedArticleGrid } from "@/components/blog/PaginatedArticleGrid";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { generateMetadata } from "@/lib/metadata";
 
@@ -14,24 +12,9 @@ export const metadata = generateMetadata({
 
 const POSTS_PER_PAGE = 12;
 
-interface NewsPageProps {
-  searchParams: Promise<{
-    page?: string;
-  }>;
-}
-
-export default async function NewsPage({ searchParams }: NewsPageProps) {
-  const resolvedParams = await searchParams;
-  const currentPage = Number(resolvedParams.page || "1");
-
+export default async function NewsPage() {
   const posts = await getAllPosts();
   const newsPosts = posts.filter((p) => p.category === "news");
-
-  const totalPosts = newsPosts.length;
-  const totalPages = Math.ceil(totalPosts / POSTS_PER_PAGE);
-
-  const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-  const paginatedNews = newsPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
 
   const breadcrumbItems = [{ label: "News", href: "/news" }];
 
@@ -49,28 +32,19 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
           </p>
         </div>
 
-        {paginatedNews.length > 0 ? (
-          <>
-            <div className="space-y-3">
-              {paginatedNews.map((article) => (
-                <NewsCard key={article.slug} article={article} />
-              ))}
-            </div>
-
-            {/* Pagination */}
-            <div className="mt-12 flex justify-center">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                basePath="/news"
-              />
-            </div>
-          </>
-        ) : (
-          <div className="py-20 text-center">
-            <p className="text-lg text-muted-foreground">No news articles found.</p>
-          </div>
-        )}
+        <Suspense
+          fallback={
+            <div className="py-20 text-center text-muted-foreground">Loading news...</div>
+          }
+        >
+          <PaginatedArticleGrid
+            posts={newsPosts}
+            postsPerPage={POSTS_PER_PAGE}
+            basePath="/news"
+            emptyMessage="No news articles found."
+            variant="news"
+          />
+        </Suspense>
       </div>
     </div>
   );

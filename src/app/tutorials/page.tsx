@@ -1,8 +1,6 @@
+import { Suspense } from "react";
 import { getAllPosts } from "@/lib/content";
-import { ArticleCard } from "@/components/blog/ArticleCard";
-import { Pagination } from "@/components/blog/Pagination";
-
-export const runtime = "edge";
+import { PaginatedArticleGrid } from "@/components/blog/PaginatedArticleGrid";
 import { Breadcrumbs } from "@/components/layout/Breadcrumbs";
 import { generateMetadata } from "@/lib/metadata";
 import Link from "next/link";
@@ -16,24 +14,9 @@ export const metadata = generateMetadata({
 
 const POSTS_PER_PAGE = 9;
 
-interface TutorialsPageProps {
-  searchParams: Promise<{
-    page?: string;
-  }>;
-}
-
-export default async function TutorialsPage({ searchParams }: TutorialsPageProps) {
-  const resolvedParams = await searchParams;
-  const currentPage = Number(resolvedParams.page || "1");
-
+export default async function TutorialsPage() {
   const posts = await getAllPosts();
   const tutorialPosts = posts.filter((p) => p.category === "tutorials");
-
-  const totalPosts = tutorialPosts.length;
-  const totalPages = Math.ceil(totalPosts / POSTS_PER_PAGE);
-
-  const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-  const paginatedTutorials = tutorialPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
 
   const breadcrumbItems = [{ label: "Tutorials", href: "/tutorials" }];
 
@@ -73,28 +56,18 @@ export default async function TutorialsPage({ searchParams }: TutorialsPageProps
           <div className="absolute right-0 top-0 -z-10 size-40 bg-cyan-500/5 blur-2xl pointer-events-none" />
         </div>
 
-        {paginatedTutorials.length > 0 ? (
-          <>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {paginatedTutorials.map((article) => (
-                <ArticleCard key={article.slug} article={article} />
-              ))}
-            </div>
-
-            {/* Pagination */}
-            <div className="mt-12 flex justify-center">
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                basePath="/tutorials"
-              />
-            </div>
-          </>
-        ) : (
-          <div className="py-20 text-center">
-            <p className="text-lg text-muted-foreground">No tutorials found.</p>
-          </div>
-        )}
+        <Suspense
+          fallback={
+            <div className="py-20 text-center text-muted-foreground">Loading tutorials...</div>
+          }
+        >
+          <PaginatedArticleGrid
+            posts={tutorialPosts}
+            postsPerPage={POSTS_PER_PAGE}
+            basePath="/tutorials"
+            emptyMessage="No tutorials found."
+          />
+        </Suspense>
       </div>
     </div>
   );

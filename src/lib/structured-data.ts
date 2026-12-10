@@ -40,7 +40,9 @@ export function generateBlogPostingLD(article: Article): JsonLd {
       "@id": `${siteConfig.url}/${article.section}/${article.slug}`,
     },
     keywords: article.tags.join(", "),
-    wordCount: article.content.split(/\s+/).length,
+    wordCount: article.content
+      ? article.content.split(/\s+/).length
+      : article.readingTime * 200,
     articleSection: article.category,
   };
 }

@@ -1,11 +1,11 @@
 import { Feed } from "feed";
-import { getAllPosts } from "@/lib/content";
+import { getAllPostsWithContent } from "@/lib/content-full";
 import { siteConfig } from "@/lib/constants";
 
 export const dynamic = "force-static";
 
 export async function GET() {
-  const posts = await getAllPosts();
+  const posts = await getAllPostsWithContent();
   
   const feed = new Feed({
     title: siteConfig.name,

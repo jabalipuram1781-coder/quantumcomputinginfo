@@ -5,6 +5,7 @@ const matter = require("gray-matter");
 const CONTENT_ROOT = path.join(process.cwd(), "content");
 const CONTENT_SUBDIRS = ["articles", "news", "tutorials", "research"];
 const OUTPUT_FILE = path.join(process.cwd(), "src", "lib", "posts-cache.json");
+const META_OUTPUT_FILE = path.join(process.cwd(), "src", "lib", "posts-meta-cache.json");
 
 function calculateReadingTime(text) {
   const wordsPerMinute = 200;
@@ -87,9 +88,14 @@ function buildCache() {
     (a, b) => new Date(b.publishDate).getTime() - new Date(a.publishDate).getTime()
   );
 
-  // Write output JSON
-  fs.writeFileSync(OUTPUT_FILE, JSON.stringify(posts, null, 2), "utf-8");
+  // Write full posts cache (used by static article pages & RSS feed)
+  fs.writeFileSync(OUTPUT_FILE, JSON.stringify(posts), "utf-8");
   console.log(`✅ Successfully generated posts cache at ${OUTPUT_FILE} (${posts.length} posts)`);
+
+  // Write metadata-only cache (without full MDX content) for listing & search views
+  const metaPosts = posts.map(({ content: _content, ...meta }) => meta);
+  fs.writeFileSync(META_OUTPUT_FILE, JSON.stringify(metaPosts), "utf-8");
+  console.log(`✅ Successfully generated posts metadata cache at ${META_OUTPUT_FILE} (${metaPosts.length} posts)`);
 }
 
 buildCache();

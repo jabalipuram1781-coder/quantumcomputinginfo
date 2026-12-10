@@ -1,4 +1,4 @@
-import postsCache from "./posts-cache.json";
+import postsMetaCache from "./posts-meta-cache.json";
 
 // ---------------------------------------------------------------------------
 // Data model
@@ -9,8 +9,8 @@ export interface Article {
   slug: string;
   /** The sub-directory the file came from (articles | news | …) */
   section: string;
-  /** Raw MDX body content */
-  content: string;
+  /** Raw MDX body content (present only when loaded via content-full) */
+  content?: string;
 
   // --- Front-matter fields ---------------------------------------------------
   title: string;
@@ -35,25 +35,18 @@ export interface Article {
   sourceName?: string;
 }
 
-const posts = postsCache as Article[];
+const posts = postsMetaCache as Article[];
 
 // ---------------------------------------------------------------------------
-// Public API
+// Public API (metadata-only cache)
 // ---------------------------------------------------------------------------
 
 /**
- * Retrieve every published post across all content sub-directories, sorted
- * newest-first by `publishDate`.
+ * Retrieve every published post's metadata across all content sub-directories,
+ * sorted newest-first by `publishDate`.
  */
 export async function getAllPosts(): Promise<Article[]> {
   return posts;
-}
-
-/**
- * Fetch a single post by its slug. Searches across all sub-directories.
- */
-export async function getPostBySlug(slug: string): Promise<Article | null> {
-  return posts.find((p) => p.slug === slug) ?? null;
 }
 
 /**
