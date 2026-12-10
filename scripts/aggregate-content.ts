@@ -42,6 +42,13 @@ function stripHtml(html: string): string {
     .trim();
 }
 
+// Helper to escape MDX-special characters while preserving any preceding backslashes
+function escapeMdxText(text: string): string {
+  return text.replace(/(\\*)([{}<])/g, (_match, backslashes: string, ch: string) => {
+    return `${backslashes.replace(/\\/g, "\\\\")}\\${ch}`;
+  });
+}
+
 // Helper to clean and format date
 function formatDate(dateStr?: string): { iso: string; readable: string } {
   const date = dateStr ? new Date(dateStr) : new Date();
@@ -125,17 +132,21 @@ async function run() {
 
         console.log(`+ Processing new item: "${item.title}"`);
 
-        const cleanTitle = item.title.replace(/'/g, "''").trim();
+        const rawTitle = item.title.replace(/\s+/g, " ").trim();
+        const cleanTitle = rawTitle.replace(/'/g, "''");
+        const mdxTitle = escapeMdxText(rawTitle);
         const rawContent = item.contentSnippet || item.content || "";
-        const cleanDescription = stripHtml(rawContent).substring(0, 160).replace(/'/g, "''").trim() + "...";
-        const cleanBody = stripHtml(rawContent).replace(/\{/g, '\\{').replace(/\}/g, '\\}').trim();
+        const strippedBody = stripHtml(rawContent);
+        const cleanDescription = strippedBody.substring(0, 160).replace(/'/g, "''").trim() + "...";
+        const truncatedBody = strippedBody.length > 500 ? `${strippedBody.substring(0, 800)}...` : strippedBody;
+        const cleanBody = escapeMdxText(truncatedBody);
 
         const dates = formatDate(item.pubDate || item.isoDate);
-        const slug = `${slugify(cleanTitle)}-${hash.substring(0, 6)}`;
+        const slug = `${slugify(rawTitle)}-${hash.substring(0, 6)}`;
 
         // Guess tags from category and content
         const tagsSet = new Set<string>([source.category]);
-        const lowerBody = cleanBody.toLowerCase();
+        const lowerBody = strippedBody.toLowerCase();
         
         if (lowerBody.includes("qiskit")) tagsSet.add("qiskit");
         if (lowerBody.includes("qubit")) tagsSet.add("qubits");
@@ -165,11 +176,11 @@ featured: false
 draft: false
 ---
 
-# ${cleanTitle}
+# ${mdxTitle}
 
 > **Source:** Originally published on [${source.name}](${item.link}) on ${dates.readable}.
 
-${cleanBody.length > 500 ? cleanBody.substring(0, 800) + "..." : cleanBody}
+${cleanBody}
 
 ---
 
